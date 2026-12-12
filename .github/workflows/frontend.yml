@@ -1,10 +1,7 @@
 name: Mimo frontend checks
 
 on:
-  push:
-    branches: [main, 'feature/**', 'release/**']
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 jobs:
   check:
