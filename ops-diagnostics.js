@@ -29,6 +29,22 @@ function summarize(report){
       const caps=Object.entries(p.kind_limits||{}).map(([k,v])=>k+": "+v).join(", ");
       results.push(metric("Administrator capacity",String(p.per_run_limit)+" tasks/run"+(caps?" · "+caps:"")));
       results.push(metric("Worker queues",p.separate_queue_kinds?.length?p.separate_queue_kinds.join(", "):"Shared queue · typed routing available"));
+      const admin=parallel.administrator;
+      if(ready(admin)){
+        results.push(metric("Global worker admission",String(admin.active_total??"?")+" / "+String(admin.global_limit??"?")+" active leases"));
+        const kinds=new Set([...Object.keys(admin.global_kind_limits||{}),...Object.keys(admin.active||{}),...Object.keys(admin.queued||{})]);
+        for(const k of [...kinds].sort()){
+          results.push(metric("Worker · "+k,String(count(admin.active?.[k]??0)??"?")+" active / "+String(admin.global_kind_limits?.[k]??admin.global_limit??"?")+" capacity · "+String(count(admin.queued?.[k]??0)??"?")+" queued"));
+        }
+        const queues=Object.entries(admin.queue_mapping||{}).map(([k,v])=>k+": "+v).join(" · ");
+        results.push(metric("Configured queue routing",queues||none));
+        const states=Object.entries(admin.document_states||{}).map(([k,v])=>k+": "+v).join(" · ");
+        results.push(metric("Document jobs",states||"No recorded documents"));
+        const cost=Number(admin.spend_last_24h_usd),held=Number(admin.reserved_usd);
+        results.push(metric("Recorded AI spend (24 h)",Number.isFinite(cost)?"$"+cost.toFixed(4):none));
+        results.push(metric("Pending / uncertain spend",Number.isFinite(held)?"$"+held.toFixed(4):none,Number.isFinite(held)&&held>0));
+        results.push(metric("Monitoring scope","Neon worker leases and queued nodes; not physical Cloud Tasks queue depth"));
+      }else results.push(metric("Global worker admission",none,true));
     }
   }else results.push(metric("Parallel orchestration",none,true));
   if(ready(connectors)){

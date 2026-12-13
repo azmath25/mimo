@@ -8,7 +8,7 @@
     ["tikz.html","TikZ Lab","tikz"],
     ["runs.html","Runs & reviews","runs"],
     ["files.html","Files","files"],
-    ["diagnostics.html","Diagnostics","diagnostics"],
+    ["diagnostics.html","Administrator","diagnostics"],
     ["models.html","AI models","models"],
     ["access.html","API access","access"],
     ["connectors.html","Connectors","connectors"],
