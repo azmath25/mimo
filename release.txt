@@ -1,0 +1,2 @@
+Mimo frontend release: 36de99ccc4bb1dbda1e02266dd6c5856d81b7e60
+Backend release: c7fbb7aede93c80d0a9a0e9e2effc19fe7a15462
