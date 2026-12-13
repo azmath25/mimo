@@ -209,7 +209,8 @@
  }
  function rows(){
    const safe=esc(),host=$("modelList");
-   host.innerHTML=models.length?models.map(m=>{
+   const archiveOpen=host.querySelector("details[data-disabled-models]")?.open||false;
+   const render=m=>{
      const available=m.enabled&&m.secret_configured;
      return '<article class="mg-row" data-id="'+safe(m.id)+'"><div class="mg-row-body"><strong>'+safe(m.display_name)+
       ' <span class="mg-pill '+(available?'good':m.enabled?'warn':'')+'">'+
@@ -224,7 +225,10 @@
       '<button class="mg-btn small" data-action="test" '+(m.provider==="image_generation"?'disabled title="Image-model test is not yet supported"':'')+'>Test</button>'+
       '<button class="mg-btn small" data-action="default" '+(m.is_default||!m.enabled?'disabled':'')+'>Set default</button>'+
       '<button class="mg-btn small '+(m.enabled?'danger':'')+'" data-action="toggle">'+(m.enabled?'Disable':'Enable')+'</button></div></article>';
-   }).join(""):'<div class="mg-empty">No models registered. Use the form below to add your first provider connection.</div>';
+   };
+   const active=models.filter(m=>m.enabled), archived=models.filter(m=>!m.enabled);
+   host.innerHTML=(active.length?active.map(render).join(""):'<div class="mg-empty">No active models. Register or enable a model.</div>')+
+     (archived.length?'<details data-disabled-models '+(archiveOpen?'open':'')+'><summary style="cursor:pointer;padding:12px 0">Disabled models ('+archived.length+')</summary>'+archived.map(render).join("")+'</details>':"");
  }
  async function refresh(){
    try{
