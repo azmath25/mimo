@@ -8,14 +8,14 @@
     ["tikz.html","TikZ Lab","tikz"],
     ["runs.html","Runs & reviews","runs"],
     ["files.html","Files","files"],
-    ["documents.html","Document jobs","documents"],
     ["diagnostics.html","Diagnostics","diagnostics"],
     ["models.html","AI models","models"],
     ["access.html","API access","access"],
     ["connectors.html","Connectors","connectors"],
     ["budgets.html","Budgets & usage","budgets"]
   ];
-  const current=document.body.dataset.page||"overview";
+  const page=document.body.dataset.page||"overview";
+  const current=page==="documents"?"files":page;
   const nav=document.createElement("nav");nav.className="mimo-global-nav";
   nav.setAttribute("aria-label","Main navigation");
   const brand=document.createElement("a");brand.className="mimo-brand";brand.href="./index.html";
