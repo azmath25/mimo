@@ -24,6 +24,12 @@ function summarize(report){
   if(ready(parallel)){
     results.push(metric("Parallel orchestration",String(parallel.status||"unknown")+" · "+
       String(count(parallel.expired_running_leases)??"?")+" expired leases",parallel.status!=="ok"));
+    if(ready(parallel.worker_policy)){
+      const p=parallel.worker_policy;
+      const caps=Object.entries(p.kind_limits||{}).map(([k,v])=>k+": "+v).join(", ");
+      results.push(metric("Administrator capacity",String(p.per_run_limit)+" tasks/run"+(caps?" · "+caps:"")));
+      results.push(metric("Worker queues",p.separate_queue_kinds?.length?p.separate_queue_kinds.join(", "):"Shared queue · typed routing available"));
+    }
   }else results.push(metric("Parallel orchestration",none,true));
   if(ready(connectors)){
     results.push(metric("Connector outcomes",String(connectors.status||"unknown")+" · "+

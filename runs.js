@@ -59,7 +59,8 @@ async function choose(id){
   $("nodeTaskList").innerHTML=tasks.length?tasks.map(t=>
     '<article class="mg-row" data-task-node="'+safe(t.node_id)+'">'+
     '<div class="mg-row-body"><strong>'+safe(t.node_id)+
-    ' · '+safe(t.status)+'</strong><small>Claims '+safe(t.claim_count)+
+    ' · '+safe(t.status)+'</strong><small>'+safe(t.worker_kind||"general")+' worker · Claims '+safe(t.claim_count)+
+    (t.defer_until?' · Next attempt '+safe(MimoSite.date(t.defer_until)):'')+
     (t.lease_expires_at?' · lease '+safe(MimoSite.date(t.lease_expires_at)):'')+
     '</small></div><div class="mg-row-actions">'+
     (t.status==="waiting_for_review"&&r.status==="waiting_for_review"?
