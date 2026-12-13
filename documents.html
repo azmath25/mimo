@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mimo — Document jobs</title><link rel="stylesheet" href="./site.css"></head>
+<body data-page="documents"><main class="mg-page"><div class="mg-wrap">
+<section class="mg-hero"><div><span class="mg-eyebrow">Execution / Documents</span><h1>Document jobs</h1><p>Submit one PDF and a published page workflow. Mimo schedules the pages, records their results and preserves successful work.</p></div><a class="mg-btn" href="./files.html">File library</a></section>
+<p id="docFeedback" class="mg-feedback" role="status" aria-live="polite"></p>
+<div class="mg-grid two">
+<section class="mg-card"><h2>New document job</h2><form id="docForm">
+<div class="mg-field"><label for="docArtifact">Stored PDF</label><select id="docArtifact" required><option value="">Choose PDF</option></select></div>
+<div class="mg-field"><label for="docWorkflow">Published page workflow</label><select id="docWorkflow" required><option value="">Choose workflow</option></select></div>
+<div class="mg-field"><label for="docVersion">Version</label><select id="docVersion" required><option value="">Choose version</option></select></div>
+<div class="mg-field"><label for="docPages">Pages (empty = all)</label><input id="docPages" placeholder="1–5, 8, 10" maxlength="300"></div>
+<div class="mg-fields"><div class="mg-field"><label for="docConcurrency">Concurrent pages</label><input id="docConcurrency" type="number" min="1" max="8" value="5" required></div><div class="mg-field"><label for="docBudget">Maximum USD / page attempt</label><input id="docBudget" type="number" min="0" max="100" step="0.0001" placeholder="0.05" required></div></div>
+<div class="mg-field"><label for="docInstructions">Instructions for each page</label><textarea id="docInstructions" rows="3" maxlength="4000"></textarea></div>
+<details><summary>Quality control</summary><div class="mg-field"><label for="docExports">Required export names (comma-separated)</label><input id="docExports" maxlength="1000" placeholder="questions, diagram"></div><div class="mg-field"><label for="docRetries">Automatic retries for missing or empty exports</label><select id="docRetries"><option value="0">0 — review manually</option><option value="1">1 extra attempt</option><option value="2">2 extra attempts</option></select></div><p class="mg-hint">Structural checks only. Automatic retries are limited to confirmed completed attempts, not uncertain provider failures. Each extra attempt has its own spending cap.</p></details>
+<p class="mg-hint">Use a vision-compatible page workflow. Published export schemas are enforced by the existing engine. The file must remain available for unfinished pages.</p>
+<button id="docCreate" class="mg-btn primary" type="submit">Create job</button></form>
+<div class="mg-section"><h2>Recent jobs</h2><button id="docRefresh" class="mg-btn small" type="button">Refresh</button></div><div id="docList" class="mg-list"><div class="mg-empty">Loading…</div></div></section>
+<section class="mg-card"><div class="mg-section"><h2>Selected document</h2><button id="docCancel" class="mg-btn danger small" disabled type="button">Cancel unfinished work</button></div><p id="docMeta" class="mg-hint">Select a job to inspect its pages.</p><progress id="docProgress" value="0" max="1" style="width:100%"></progress><div id="docPageList" class="mg-list"></div><div class="mg-section"><h2>Page output</h2><button id="docDownload" class="mg-btn small" type="button" disabled>Download JSON</button></div><pre class="mg-pre" id="docOutput" style="max-height:420px;overflow:auto">Select a page result.</pre></section>
+</div></div></main><script src="./site.js"></script><script src="./documents.js"></script><script type="module" src="./cloud-auth.js"></script></body></html>

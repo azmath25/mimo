@@ -8,6 +8,7 @@
     ["tikz.html","TikZ Lab","tikz"],
     ["runs.html","Runs & reviews","runs"],
     ["files.html","Files","files"],
+    ["documents.html","Document jobs","documents"],
     ["diagnostics.html","Diagnostics","diagnostics"],
     ["models.html","AI models","models"],
     ["access.html","API access","access"],

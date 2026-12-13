@@ -63,6 +63,7 @@ $("fileUploadForm").addEventListener("submit",async e=>{
 $("fileList").addEventListener("click",e=>{const row=e.target.closest("[data-file]");if(row)choose(row.dataset.file)});
 $("ingestFile").addEventListener("click",ingest);
 $("renderPage").addEventListener("click",pageImage);
+$("documentJob").addEventListener("click",()=>{if(selected?.media_type==="application/pdf")location.href="./documents.html?artifact="+encodeURIComponent(selected.id);});
 $("usePdfInStudio").addEventListener("click",()=>{
  if(!selected||selected.media_type!=="application/pdf")return;
  location.href="./studio.html?pdf_artifact="+encodeURIComponent(selected.id);
