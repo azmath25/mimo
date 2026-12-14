@@ -1,0 +1,41 @@
+body{margin:0;background:#f4f6fa;color:#18293b;font:14px/1.45 system-ui,sans-serif}
+#flows{max-width:1540px;margin:auto;padding:24px 3vw 50px}
+#flows *{box-sizing:border-box;min-width:0}
+#flows :is(h1,h2,p){margin:0}#flows h1{font-size:clamp(23px,3vw,30px);letter-spacing:-1.1px}
+#flows small,#flows label{color:#53647b;font-size:12px;font-weight:550}
+#flows header,.bar,.actions,.pair{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#flows header,.bar{justify-content:space-between}.bar{border-bottom:1px solid #e1e7ec;padding:11px 15px}
+#flows #notice{margin:12px 0;color:#17685d;overflow-wrap:anywhere}#flows #notice.error,#error{color:#ac3423}
+.shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,28%);gap:16px}
+.pane{background:white;border:1px solid #dce3ec;border-radius:14px;overflow:hidden;margin-bottom:16px}
+#flows :is(button,select,input,textarea){font:inherit;color:inherit;background:white;border:1px solid #ccd6e1;border-radius:8px;padding:8px 10px;max-width:100%}
+#flows button{font-size:13px;font-weight:550;cursor:pointer;overflow-wrap:anywhere}
+#flows button:disabled{cursor:default;opacity:.48}
+#flows button:hover:not(:disabled),#flows .selected{background:#edf5ff;border-color:#3474cc}
+#flows button.primary{background:#2055bc;color:white;border-color:#2055bc}#flows button.primary:hover:not(:disabled){background:#153f95}
+#flows :is(select,input,textarea){width:100%;font-size:14px;font-weight:400;color:#172a3c;margin-top:4px}
+#viewport{overflow:auto;height:450px;background:radial-gradient(#cad6e1 1px,transparent 1px) 0 0/18px 18px,#f8fbff}
+#plane{position:relative;width:1350px;height:900px}
+#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#flows .block{position:absolute;width:208px;text-align:left;box-shadow:0 5px 14px #29445f12;padding:0;overflow:hidden;border-radius:12px}
+#flows .block.selected{box-shadow:0 0 0 2px #3474cc30;background:white}
+.block strong,.block span{display:block;padding:6px 12px}
+.block strong{background:#eef4ff;border-bottom:1px solid #d5e1f1;cursor:move;touch-action:none;padding:13px}
+.block span{color:#4c6480;font-weight:450}
+.block .out{color:#197166;text-align:right}
+#inspector,#groups,.fields,.history,#events,#tools{padding:14px}
+#inspector{overflow:auto;max-height:495px}
+#flows label{display:block;flex:1}
+#flows h3{font-size:14px;margin:14px 0 6px}
+.pair{margin:6px 0;align-items:end}
+#flows .port{border-left:3px solid #86a7d5;padding:4px 10px;background:#f6f8fc;margin:8px 0;border-radius:6px}
+.fields,.history{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(146px,1fr))}
+.history{grid-template-columns:1fr 1.35fr 2fr}
+.history>div,#events,#groups{max-height:380px;overflow:auto}
+.history button{display:block;text-align:left;margin-bottom:6px;width:100%}
+#flows pre,#events{font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fb;padding:12px;border-radius:8px}
+#flows details{padding:12px}#flows summary{cursor:pointer}
+#flows dialog{width:min(740px,94vw);border:0;border-radius:16px;padding:20px}
+#flows dialog::backdrop{background:#10284275}#flows #raw{height:58vh;font:13px monospace}
+#estimate{font-weight:650;color:#175d55}
+@media(max-width:860px){.shell,.history{display:block}#viewport{height:325px}#flows .pair label{flex-basis:40%}#flows header{align-items:flex-start}#flows .actions{gap:5px}#flows button{padding:8px}#groups .pair{border-bottom:1px solid #dae4ee;padding-bottom:10px}}

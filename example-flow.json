@@ -1,0 +1,236 @@
+{
+  "definition": {
+    "schema": "mimo.workflow.v2",
+    "workflow_id": "pages",
+    "workflow_version": 1,
+    "execution_mode": "parallel",
+    "default_max_active": 2,
+    "title": "Pages",
+    "blocks": [
+      {
+        "block_id": "input",
+        "display_name": "input",
+        "block_type": "input",
+        "config": {},
+        "ports": [
+          {
+            "schema": "mimo.port.v1",
+            "block_id": "input",
+            "port_id": "result",
+            "direction": "output",
+            "types": [
+              "text"
+            ],
+            "cardinality": "one",
+            "required": true
+          }
+        ]
+      },
+      {
+        "block_id": "clean",
+        "display_name": "clean",
+        "block_type": "worker",
+        "config": {
+          "workflow_id": "normalize",
+          "version": 1
+        },
+        "ports": [
+          {
+            "schema": "mimo.port.v1",
+            "block_id": "clean",
+            "port_id": "prompt",
+            "direction": "input",
+            "types": [
+              "text"
+            ],
+            "cardinality": "one",
+            "required": true
+          },
+          {
+            "schema": "mimo.port.v1",
+            "block_id": "clean",
+            "port_id": "result",
+            "direction": "output",
+            "types": [
+              "text"
+            ],
+            "cardinality": "one",
+            "required": true
+          },
+          {
+            "schema": "mimo.port.v1",
+            "block_id": "clean",
+            "port_id": "original",
+            "direction": "output",
+            "types": [
+              "text"
+            ],
+            "cardinality": "one",
+            "required": true
+          }
+        ]
+      },
+      {
+        "block_id": "join",
+        "display_name": "join",
+        "block_type": "worker",
+        "config": {
+          "workflow_id": "normalize",
+          "version": 1
+        },
+        "ports": [
+          {
+            "schema": "mimo.port.v1",
+            "block_id": "join",
+            "port_id": "a",
+            "direction": "input",
+            "types": [
+              "text"
+            ],
+            "cardinality": "one",
+            "required": true
+          },
+          {
+            "schema": "mimo.port.v1",
+            "block_id": "join",
+            "port_id": "b",
+            "direction": "input",
+            "types": [
+              "text"
+            ],
+            "cardinality": "one",
+            "required": true
+          },
+          {
+            "schema": "mimo.port.v1",
+            "block_id": "join",
+            "port_id": "result",
+            "direction": "output",
+            "types": [
+              "text"
+            ],
+            "cardinality": "one",
+            "required": true
+          }
+        ]
+      },
+      {
+        "block_id": "merge",
+        "display_name": "merge",
+        "block_type": "worker",
+        "config": {
+          "workflow_id": "normalize",
+          "version": 1
+        },
+        "ports": [
+          {
+            "schema": "mimo.port.v1",
+            "block_id": "merge",
+            "port_id": "pages",
+            "direction": "input",
+            "types": [
+              "text"
+            ],
+            "cardinality": "many",
+            "required": true
+          },
+          {
+            "schema": "mimo.port.v1",
+            "block_id": "merge",
+            "port_id": "result",
+            "direction": "output",
+            "types": [
+              "text"
+            ],
+            "cardinality": "one",
+            "required": true
+          }
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "schema": "mimo.connection.v1",
+        "edge_id": "input_clean_prompt",
+        "source_block_id": "input",
+        "source_port_id": "result",
+        "target_block_id": "clean",
+        "target_port_id": "prompt",
+        "max_active": 3,
+        "on_error": "stop_dependents",
+        "delivery": "each",
+        "streaming": "item"
+      },
+      {
+        "schema": "mimo.connection.v1",
+        "edge_id": "clean_join_a",
+        "source_block_id": "clean",
+        "source_port_id": "result",
+        "target_block_id": "join",
+        "target_port_id": "a",
+        "max_active": 3,
+        "on_error": "stop_dependents",
+        "delivery": "join_by_group",
+        "streaming": "item",
+        "join_key": "group_id"
+      },
+      {
+        "schema": "mimo.connection.v1",
+        "edge_id": "clean_join_b",
+        "source_block_id": "clean",
+        "source_port_id": "original",
+        "target_block_id": "join",
+        "target_port_id": "b",
+        "max_active": 3,
+        "on_error": "stop_dependents",
+        "delivery": "join_by_group",
+        "streaming": "item",
+        "join_key": "group_id"
+      },
+      {
+        "schema": "mimo.connection.v1",
+        "edge_id": "join_merge_pages",
+        "source_block_id": "join",
+        "source_port_id": "result",
+        "target_block_id": "merge",
+        "target_port_id": "pages",
+        "max_active": 3,
+        "on_error": "stop_dependents",
+        "delivery": "whole_collection",
+        "streaming": "none"
+      }
+    ],
+    "exports": [
+      {
+        "name": "pages",
+        "source_block_id": "clean",
+        "source_port_id": "result",
+        "delivery": "stream_manifest"
+      },
+      {
+        "name": "final",
+        "source_block_id": "merge",
+        "source_port_id": "result",
+        "delivery": "single_item"
+      }
+    ]
+  },
+  "items": [
+    {
+      "group_id": "p1",
+      "page_number": 1,
+      "values": {
+        "result": "page 1"
+      }
+    },
+    {
+      "group_id": "p2",
+      "page_number": 2,
+      "values": {
+        "result": "page 2"
+      }
+    }
+  ],
+  "max_runs": 20,
+  "per_run_microusd": 10000
+}
