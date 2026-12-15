@@ -129,3 +129,22 @@
 .mg-review-card .mg-pre{max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 .mg-review-card summary{cursor:pointer;font-weight:650}
 @media(prefers-reduced-motion:reduce){.mg-btn[aria-busy=true]::before{animation:none}}
+
+/* Shared final control hierarchy: native pages, auth and workflow Studio. */
+:root{--m-control-radius:9px;--m-control-height:40px;--m-control-small:34px}
+.mimo-global-nav .mimo-brand,.cloud-logo{display:inline-flex;align-items:center;gap:8px;font-size:21px;font-weight:800;letter-spacing:-.045em;color:var(--m-ink)}
+.mimo-global-nav .mimo-brand span,.cloud-logo span{color:inherit}
+.mimo-brand-mark{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:var(--m-accent);color:white!important}
+.mimo-brand-mark svg{width:30px;height:30px}
+.cloud-logo .mimo-brand-mark{width:40px;height:40px}
+.mimo-global-nav .mimo-links a{min-height:36px;display:inline-flex;align-items:center;border-radius:var(--m-control-radius)}
+.mg-page .mg-btn,.cloud-card button,.mimo-global-nav #cloudAccountBtn{min-height:var(--m-control-height);border-radius:var(--m-control-radius);font-size:12px;font-weight:650;line-height:1.25;box-shadow:none;transition:background .14s,border-color .14s,color .14s}
+.mg-page .mg-btn.small{min-height:var(--m-control-small);padding:6px 10px;font-size:11px}
+.mg-page .mg-btn:not(.primary):not(.danger):hover,.cloud-card button:not([type=submit]):hover{border-color:var(--m-accent);background:#f1f6f9}
+.mg-page .mg-btn.danger{background:white;color:#a73f3f;border-color:#e5b9b9}
+.mg-page .mg-btn.danger:hover{background:#fff1f1}
+:is(.mg-page,.cloud-card,.mimo-global-nav) :is(button,a,input,textarea,select,summary):focus-visible{outline:2px solid var(--m-accent);outline-offset:2px}
+:is(.mg-page,.cloud-card,.mimo-global-nav) button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+@media(max-width:780px){.mimo-global-nav .mimo-brand{gap:5px;margin-right:4px}.mimo-global-nav .mimo-brand-mark{width:30px;height:30px}.mimo-global-nav .mimo-brand-mark svg{width:25px;height:25px}.mimo-global-nav .mimo-wordmark{display:none}}
+@media(pointer:coarse){.mg-page .mg-btn:not(.small),.cloud-card button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.mg-page .mg-btn,.cloud-card button{transition:none}}
