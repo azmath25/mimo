@@ -47,7 +47,7 @@
       source_port: String(e.branchId || "out"), target_port: "in"
     }));
     const nodes = flow.nodes.map(n => {
-      const type = backendType(n), config = {};
+      const type = backendType(n), original=n.nativeType===type&&n.nativeConfig&&typeof n.nativeConfig==="object"?n.nativeConfig:null, config = original?JSON.parse(JSON.stringify(original)):{};
       if(type !== "input" && type !== "output") {
         config.input_source = n.source || "connected";
         config.input_combine = n.combine || "all";
@@ -64,11 +64,12 @@
         // Existing workflows without the setting retain the previous 1024 cap.
         const budget = Number(n.maxTokens ?? 1024);
         config.max_tokens = Number.isInteger(budget) && budget >= 64 && budget <= 16384 ? budget : 1024;
-        config.response = {kind: ["image","json","code","chat"].includes(n.output)?n.output:"text", delivery:"complete"};
+        config.response = {...(original?.response||{}),kind: ["image","json","code","chat"].includes(n.output)?n.output:"text", delivery:original?.response?.delivery||"complete"};
         if(n.agentEnabled===true){
-          config.agent={enabled:true,max_steps:Number(n.agentMaxSteps||4),
+          config.agent={...(original?.agent||{}),enabled:true,max_steps:Number(n.agentMaxSteps||4),
             tools:asArray(n.agentTools).filter(x=>typeof x==="string")};
         }
+        if(n.agentEnabled!==true)delete config.agent;
         if (n.output==="image") {
           config.response.size = n.imageSize||"1024x1024";
           config.response.n = Number(n.imageCount||1);
@@ -87,18 +88,18 @@
         }
       } else if (type === "tool") {
         config.tool = ({uppercase: "upper", lowercase: "lower", trim: "trim", replace: "replace", "json-field": "json_field"})[n.toolKind] || String(n.toolKind || "unsupported");
-        config.input = "{{inputs.1}}";
+        config.input = original?.tool===config.tool?(original.input||"{{inputs.1}}"):"{{inputs.1}}";
         if (n.toolKind === "replace") {config.find = n.toolFind || ""; config.replacement = n.toolReplacement || "";}
         if (n.toolKind === "json-field") config.field = n.toolField || "";
       } else if (type === "compiler") {
-        config.source = "{{inputs.1}}";
+        config.source = original?.source||"{{inputs.1}}";
         config.target = n.compilerTarget === "png" ? "png" : "pdf";
         if (config.target === "png") config.dpi = n.compilerDpi == null ? 160 : Number(n.compilerDpi);
       } else if (type === "condition") {
         const branches = asArray(n.branches);
         config.ports = branches.map(b => String(b.id));
         config.default_port = branches.length ? String(branches[branches.length - 1].id) : "";
-        config.value = "{{inputs.1}}";
+        config.value = original?.value||"{{inputs.1}}";
         config.mode = "numeric";
         config.field = String(n.conditionField || "");
         config.rules = branches.filter(b => b.op !== "else").map(b => ({op: String(b.op), threshold: String(b.value), port: String(b.id)}));
@@ -120,13 +121,15 @@
       return JSON.parse(JSON.stringify(embedded));
     }
     const nodes = asArray(definition?.nodes).map((n, i) => ({
+      nativeType:n.type,nativeConfig:JSON.parse(JSON.stringify(n.config||{})),
+      source:n.config?.input_source||"connected",combine:n.config?.input_combine||"all",manualInput:n.config?.manual_input||"",
       id: String(n.id), type: n.type === "ai" ? "spark" : n.type === "compiler" ? "tikz" : n.type,
       name: String(n.config?.name || n.type), x: 60 + (i % 4) * 320, y: 130 + Math.floor(i / 4) * 240,
       execution: ["tool","compiler","connector"].includes(n.type) ? "tool" : n.type === "condition" ? "condition" : "ai",
       prompt: n.config?.prompt || "", model: n.config?.model_id || "",
       maxTokens: n.config?.max_tokens || 1024,
       fallbackModels: asArray(n.config?.fallback_model_ids).join(", "),
-      toolKind: n.type==="compiler" ? "tikz" : n.type==="connector" ? (n.config?.adapter==="http_rest"||!["read_issue","create_issue"].includes(n.config?.operation)?"api-request":"github-issue") : n.config?.tool === "upper" ? "uppercase" : n.config?.tool === "lower" ? "lowercase" : n.config?.tool || "trim",
+      toolKind: n.type==="compiler" ? "tikz" : n.type==="connector" ? (n.config?.adapter==="http_rest"||!["read_issue","create_issue"].includes(n.config?.operation)?"api-request":"github-issue") : n.config?.tool === "upper" ? "uppercase" : n.config?.tool === "lower" ? "lowercase" : n.config?.tool === "json_field"?"json-field":n.config?.tool || "trim",
       apiInstallation:n.config?.installation_id||"",
       apiOperation:n.config?.operation||"",
       apiArgs:JSON.stringify(n.config?.args||{},null,2),
@@ -137,7 +140,10 @@
       connectorNumber:String(n.config?.args?.issue_number||"{{inputs.1}}"),
       connectorTitle:n.config?.args?.title||"",
       connectorBody:n.config?.args?.body||"{{inputs.1}}",
-      branches: asArray(n.config?.ports).map(port => ({id:port,label:port,op:"==",value:""})),
+      conditionField:n.config?.field||"",
+      branches: [...asArray(n.config?.ports).filter(p=>p!==n.config?.default_port),...asArray(n.config?.ports).filter(p=>p===n.config?.default_port)].map(port=>{const rule=asArray(n.config?.rules).find(r=>r.port===port);return {id:port,label:port,op:port===n.config?.default_port?"else":rule?.op||"==",value:String(rule?.threshold??"")};}),
+      toolField:n.config?.field||"",toolFind:n.config?.find||"",toolReplacement:n.config?.replacement||"",
+      imageSize:n.config?.response?.size||"1024x1024",imageCount:n.config?.response?.n||1,
       accept: ["text","document","image","chat"],
       output: n.type==="ai" && ["text","json","code","chat","image"].includes(n.config?.response?.kind)
         ? n.config.response.kind : "text",
@@ -243,7 +249,7 @@
             errors.push("Unsupported prompt variable in "+n.name+": "+token);
         }
       }
-      if (type === "tool" && !["uppercase","lowercase","trim","replace","json-field"].includes(n.toolKind)) {
+      if (type === "tool" && !["uppercase","lowercase","trim","replace","json-field","quiz_figure_plan"].includes(n.toolKind)) {
         errors.push("Tool ‘" + n.name + "’ (" + (n.toolKind || "unknown") + ") is preview-only.");
       }
       if (type === "tool" && n.toolKind === "replace" && !n.toolFind) errors.push("Replace tool needs a search string.");
