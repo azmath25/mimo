@@ -15,7 +15,7 @@ function runsHarness() {
   const notices = [];
   const $ = id => {
     if (!ids.has(id)) ids.set(id, {
-      value:"", disabled:false, innerHTML:"", textContent:"",
+      value:"", dataset:{},disabled:false, innerHTML:"", textContent:"",
     });
     return ids.get(id);
   };
@@ -125,13 +125,13 @@ test("M-FE.3 shared site shell adds a keyboard skip-to-main link",()=>{
   const main=element("main");
   const body={dataset:{page:"overview"},children:[],prepend(node){this.children.unshift(node)}};
   const document={
-    body,
+    body,head:element("head"),
     createElement:tag=>element(tag),
     querySelector:selector=>selector==="main"?main:null,
     getElementById:id=>id==="cloudGate"?{}:null
   };
   const window={};
-  vm.runInNewContext(siteSource,{document,window},{filename:"site.js"});
+  vm.runInNewContext(siteSource,{document,window,setTimeout:(_fn,ms)=>assert.equal(ms,15000)},{filename:"site.js"});
   assert.equal(main.id,"mimo-main");
   assert.equal(main.attributes.tabindex,"-1");
   assert.equal(body.children[0].tag,"a");

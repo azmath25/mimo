@@ -5,7 +5,7 @@ function boot(){
  const el=new Map(),requests=[],timers=new Map();let timerCount=0;
  function $(id){
   if(!el.has(id))el.set(id,{
-   value:"",textContent:"",innerHTML:"",disabled:false,checked:false,
+   value:"",dataset:{},textContent:"",innerHTML:"",disabled:false,checked:false,
    handlers:{},addEventListener(name,fn){this.handlers[name]=fn}
   });
   return el.get(id);

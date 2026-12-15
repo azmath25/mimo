@@ -37,7 +37,7 @@ function boot({environment="production",stagingOrigin=""}={}){
     setPersistence:async()=>{},browserLocalPersistence:{},
     window:{dispatchEvent:event=>events.push(event.type)},
     document:{getElementById:id=>elements[id]},
-    Headers,Event:class{constructor(type){this.type=type}},
+    AbortSignal,Headers,Event:class{constructor(type){this.type=type}},
     fetch:(...args)=>{requests.push(args);return sendResponse(...args)},
     Error,JSON,URL
   };

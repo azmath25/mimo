@@ -16,10 +16,14 @@ const text=rel=>read(rel).toString("utf8");
 const blobSha=data=>createHash("sha1")
  .update(Buffer.from("blob "+data.length+"\0")).update(data).digest("hex");
 
-test("M-FE.5: Studio layout unchanged except approved TikZ, tool-choice, M-COST and approved REST controls",()=>{
+test("M-FE.5: Studio layout unchanged except approved TikZ, tool-choice, M-COST and native quiz figure controls",()=>{
+  // Compared with 5bbb0237f03b39164ce629d288ee9c6262183a25. Four insertions
+  // register the cloud-only figure tool and preserve native workflow config.
+  assert.match(text("studio.html"),/quiz_figure_plan:'Quiz figure plan \(cloud\)'/);
+  assert.match(text("studio.html"),/nativeType:r.nativeType,nativeConfig:/);
   assert.equal(blobSha(read("studio.html")),
-    "5bbb0237f03b39164ce629d288ee9c6262183a25",
-    "Only the approved TikZ, connector, M-COST and approved REST UI controls may alter Studio");
+    "1b54f958aa80d82ae84725030ae07a64c1677ccd",
+    "Only the approved TikZ, connector, M-COST REST and native quiz figure controls are included in this Studio baseline");
 });
 
 test("M-FE.5: unchanged Desktop Studio has the same major canvas and controls",()=>{
