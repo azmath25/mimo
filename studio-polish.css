@@ -256,3 +256,14 @@ body[data-page="studio"] .mimo-run-sr-only{
 /* The old background checkbox stays wired to Studio's actual run handler,
    but the new three-mode selector is the only visible control. */
 body[data-page="studio"] .advanced-run-option{display:none!important}
+
+/* Studio controls use the same action rhythm as the admin pages. */
+body[data-page="studio"] .btn{border-radius:var(--m-control-radius,9px);min-height:40px;padding:8px 12px;font-weight:650;box-shadow:none;transform:none;transition:background .14s,border-color .14s,color .14s}
+body[data-page="studio"] .btn.dark{background:var(--m-accent);border-color:var(--m-accent);color:white;box-shadow:none}
+body[data-page="studio"] .btn.dark:hover{background:var(--m-accent-dark);border-color:var(--m-accent-dark)}
+body[data-page="studio"] .btn.tiny{min-height:34px;padding:6px 10px}
+body[data-page="studio"] .btn.icononly{min-width:36px;min-height:36px;width:36px;height:36px;padding:0}
+body[data-page="studio"] .btn:disabled{opacity:.48;cursor:not-allowed}
+body[data-page="studio"] :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--m-accent);outline-offset:2px}
+body[data-page="studio"] .view-controls button{border-radius:var(--m-control-radius,9px)}
+@media(prefers-reduced-motion:reduce){body[data-page="studio"] .btn{transition:none}}
