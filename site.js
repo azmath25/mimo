@@ -19,7 +19,10 @@
   const nav=document.createElement("nav");nav.className="mimo-global-nav";
   nav.setAttribute("aria-label","Main navigation");
   const brand=document.createElement("a");brand.className="mimo-brand";brand.href="./index.html";
-  brand.innerHTML="mimo<span>.</span>";
+  brand.setAttribute("aria-label","Mimo overview");
+  const brandMarkup='<span class="mimo-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M8 23V10l8 8 8-8v13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><circle cx="8" cy="10" r="2"/><circle cx="16" cy="18" r="2"/><circle cx="24" cy="10" r="2"/></g></svg></span><span class="mimo-wordmark">Mimo</span>';
+  brand.innerHTML=brandMarkup;
+  if(!document.querySelector('link[rel="icon"]')){const favicon=document.createElement("link");favicon.rel="icon";favicon.href="./favicon.svg";document.head.append(favicon);}
   const links=document.createElement("div");links.className="mimo-links";
   pages.forEach(([file,title,key])=>{
     const a=document.createElement("a");a.href="./"+file;a.textContent=title;
@@ -49,7 +52,7 @@
     gate.hidden=true;
     gate.setAttribute("role","dialog");gate.setAttribute("aria-modal","true");gate.setAttribute("aria-label","Mimo administrator sign in");
     gate.innerHTML=`<div class="cloud-card">
-      <div class="cloud-logo">mimo<span style="color:#bbb">.</span> ✳</div>
+      <div class="cloud-logo">${brandMarkup}</div>
       <h1>Welcome back.</h1>
       <p>Your private workflow dashboard. Sign in using the administrator account registered with the Mimo backend.</p>
       <form id="cloudLoginForm">
