@@ -137,6 +137,7 @@
       const out=await MimoSite.api("/v1/projects/"+encodeURIComponent(id)+"/permissions",
         {method:"POST",body:{workflow_id:workflow,version,scope:"run"}});
       msg("grantFeedback","Granted run permission to "+id+" for "+workflow+" version "+out.version+".");
+      if($("manageProject").value===id)await loadGrants();
       $("endpointWorkflow").value=workflow;await loadVersions("endpointWorkflow","endpointVersion");
       $("endpointVersion").value=String(version);updateEndpoint();
     }catch(error){msg("grantFeedback",error.message,true)}finally{$("grantPermission").disabled=false}
