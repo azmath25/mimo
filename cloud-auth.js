@@ -99,6 +99,7 @@ async function request(path, options = {}) {
   try {
     response = await fetch(origin + path, {
       ...options,
+      ...(path==="/v1/me"?{signal:AbortSignal.timeout(15000)}:{}),
       headers,
       body: options.body === undefined ? undefined : multipart ? options.body : JSON.stringify(options.body)
     });
