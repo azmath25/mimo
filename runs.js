@@ -85,9 +85,11 @@ async function choose(id){
 async function action(command){
  if(!selected||busy)return;
  if(command==="cancel"&&!confirm("Cancel this run?"))return;
- busy=true;
- try{await api("/v1/runs/"+encodeURIComponent(selected)+"/"+command,{method:"POST"});await choose(selected);await list()}
- catch(e){note(e.message,true)}finally{busy=false}
+ const id=selected,epoch=selectionEpoch,button=$(command==="cancel"?"runCancel":"runResume"),label=button.textContent;
+ busy=true;button.disabled=true;button.textContent=command==="cancel"?"Cancelling…":"Resuming…";button.setAttribute("aria-busy","true");
+ try{await api("/v1/runs/"+encodeURIComponent(id)+"/"+command,{method:"POST"});if(id===selected&&epoch===selectionEpoch)await choose(id);await list()}
+ catch(e){note(e.message,true);if(id===selected&&epoch===selectionEpoch)button.disabled=false;}
+ finally{busy=false;button.textContent=label;button.removeAttribute("aria-busy");}
 }
 // The timeline endpoint deliberately pages at 200 events by default.
 async function loadMoreEvents(){
@@ -193,7 +195,7 @@ $("nodeTaskList").addEventListener("click",async e=>{
 });
 $("runsList").addEventListener("click",e=>{const r=e.target.closest("[data-run]");if(r){choose(r.dataset.run);if($("followRun").checked)startFollow()}});
 $("checkpointList").addEventListener("click",async e=>{
- const btn=e.target.closest("[data-action]");if(!btn||!selected)return;
+ const btn=e.target.closest("[data-action]");if(!btn||!selected||busy)return;
  const node=btn.closest("[data-node]")?.dataset.node;if(!node)return;
  if(btn.dataset.action==="artifact"){await download(selected,node);return}
  if(btn.dataset.action==="retry"){
@@ -204,12 +206,12 @@ $("checkpointList").addEventListener("click",async e=>{
 $("reviewsList").addEventListener("click",async e=>{
  const block=e.target.closest("[data-review]");if(!block)return;
  if(e.target.closest("[data-review-run]"))return choose(block.querySelector("strong").textContent.split(" · ")[0].slice(4));
- const button=e.target.closest("[data-decision]");if(!button)return;
+ const button=e.target.closest("[data-decision]");if(!button||block.getAttribute("aria-busy")==="true")return;
  const action=button.dataset.decision;const correction=block.querySelector("[data-correction]").value;
  if(!confirm(action==="reject"?"Reject this AI output?":"Submit approval to resume the workflow?"))return;
- button.disabled=true;
+ const label=button.textContent;block.setAttribute("aria-busy","true");for(const control of block.querySelectorAll("[data-decision]"))control.disabled=true;button.textContent=action==="reject"?"Rejecting…":"Approving…";
  try{await api("/v1/reviews/"+encodeURIComponent(block.dataset.review)+"/decision",{method:"POST",body:{action,correction:correction||null}});await reviews();if(selected)await choose(selected);}
- catch(err){note(err.message,true)}finally{button.disabled=false}
+ catch(err){note(err.message,true)}finally{block.removeAttribute("aria-busy");for(const control of block.querySelectorAll("[data-decision]"))control.disabled=false;button.textContent=label;}
 });
 $("runRefresh").addEventListener("click",()=>choose(selected));
 $("runResume").addEventListener("click",()=>action("resume"));
