@@ -6,7 +6,13 @@ const notice=(s,e=false)=>MimoSite.notice("docFeedback",s,e);
 const base="/v1/document-jobs";
 const active=new Set(["queued","running","attention"]);
 let selected=null,selection=0,versionEpoch=0,job=null,output=null,timer=null,flight=false,creating=false,enabled=false;
-let intent=null;
+let intent=null,mutating=false;
+async function withFeedback(button,label,fn){
+ if(mutating)return;
+ mutating=true;const original=button.textContent;button.textContent=label;button.disabled=true;button.setAttribute("aria-busy","true");
+ clearTimeout(timer);
+ try{return await fn();}finally{mutating=false;button.textContent=original;button.removeAttribute("aria-busy");button.disabled=false;schedule();}
+}
 const fmt=v=>JSON.stringify(v,null,2);
 function parsePages(text){
  const s=text.trim().replace(/[–—]/g,"-");if(!s)return null;
@@ -67,7 +73,7 @@ async function choose(id){
  await refresh();
 }
 async function refresh(){
- if(!selected||flight){schedule();return;}
+ if(!selected||flight||mutating){schedule();return;}
  const id=selected,stamp=selection;flight=true;
  try{const j=await api(base+"/"+encodeURIComponent(id));if(stamp===selection)render(j);}
  catch(e){if(stamp===selection)notice(e.message,true);}
@@ -82,24 +88,29 @@ $("docForm").onsubmit=async e=>{
  const sig=JSON.stringify(body);
  if(!intent||intent.sig!==sig)intent={sig,key:crypto.randomUUID()};
  if(!confirm("Create document job? Each page attempt can spend up to $"+body.per_page_usd+". Automatic retries per page: "+body.quality_retries+"."))return;
- creating=true;$("docCreate").disabled=true;
+ creating=true;$("docCreate").disabled=true;const createLabel=$("docCreate").textContent;$("docCreate").dataset.originalLabel=createLabel;$("docCreate").textContent="Creating…";
  const j=await api(base,{method:"POST",body,headers:{"Idempotency-Key":intent.key}});
  intent=null;notice("Document job accepted. You can leave this page; Mimo will process the pages in the background.");
  await choose(j.id);await list();
  }catch(err){notice("Job not confirmed: "+err.message+" — retry the same request to recover its ID.",true);}
- finally{creating=false;$("docCreate").disabled=!enabled;}
+ finally{creating=false;$("docCreate").disabled=!enabled;if($("docCreate").dataset.originalLabel){$("docCreate").textContent=$("docCreate").dataset.originalLabel;delete $("docCreate").dataset.originalLabel;}}
 };
 $("docList").onclick=e=>{const b=e.target.closest("[data-job]");if(b)void choose(b.dataset.job);};
 $("docRefresh").onclick=async()=>{try{await list();await refresh();}catch(e){notice(e.message,true);}};
 $("docPageList").onclick=async e=>{
- const b=e.target.closest("button");if(!b||!selected)return;
+ const b=e.target.closest("button");if(!b||!selected||mutating)return;
  const id=selected,stamp=selection;b.disabled=true;
  try{
  if(b.dataset.output){const r=await api(base+"/"+encodeURIComponent(id)+"/pages/"+b.dataset.output);if(stamp!==selection)return;output=r;$("docOutput").textContent=fmt(r);$("docDownload").disabled=false;}
- if(b.dataset.retry&&confirm("Start another paid attempt for page "+b.dataset.retry+"? Existing results are retained.")){await api(base+"/"+encodeURIComponent(id)+"/pages/"+b.dataset.retry+"/retry",{method:"POST",body:{expected_revision:Number(b.dataset.revision)}});if(stamp===selection){await refresh();notice("Page queued for retry.");}}
+ if(b.dataset.retry&&confirm("Start another paid attempt for page "+b.dataset.retry+"? Existing results are retained.")){await withFeedback(b,"Retrying…",()=>api(base+"/"+encodeURIComponent(id)+"/pages/"+b.dataset.retry+"/retry",{method:"POST",body:{expected_revision:Number(b.dataset.revision)}}));if(stamp===selection){await refresh();notice("Page queued for retry.");}}
  }catch(err){notice(err.message,true);}finally{b.disabled=false;}
 };
-$("docCancel").onclick=async()=>{if(!selected||!confirm("Cancel unfinished pages? Already incurred provider charges cannot be undone."))return;const id=selected;$("docCancel").disabled=true;try{await api(base+"/"+encodeURIComponent(id)+"/cancel",{method:"POST"});await refresh();await list();}catch(e){notice(e.message,true);$("docCancel").disabled=false;}};
+$("docCancel").onclick=async()=>{
+ if(!selected||mutating||!confirm("Cancel unfinished pages? Already incurred provider charges cannot be undone."))return;
+ const id=selected,stamp=selection;
+ try{await withFeedback($("docCancel"),"Cancelling…",()=>api(base+"/"+encodeURIComponent(id)+"/cancel",{method:"POST"}));if(stamp===selection)await refresh();await list();notice("Cancellation submitted.");}
+ catch(e){notice(e.message,true);}
+};
 $("docDownload").onclick=()=>{if(!output)return;const url=URL.createObjectURL(new Blob([fmt(output)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="page-"+output.page_number+"-r"+output.revision+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timer);else void refresh();});
 MimoSite.whenReady(init);
