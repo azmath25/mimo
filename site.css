@@ -121,3 +121,11 @@
 @media(prefers-reduced-motion:reduce){
   .mimo-skip-link{transition:none}
 }
+
+.mg-btn[aria-busy=true]{cursor:wait;opacity:.85}
+.mg-btn[aria-busy=true]::before{content:"";width:11px;height:11px;flex:none;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:mg-spin .8s linear infinite}
+@keyframes mg-spin{to{transform:rotate(360deg)}}
+.mg-review-card{display:grid;gap:12px;min-width:0}
+.mg-review-card .mg-pre{max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.mg-review-card summary{cursor:pointer;font-weight:650}
+@media(prefers-reduced-motion:reduce){.mg-btn[aria-busy=true]::before{animation:none}}
