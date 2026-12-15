@@ -89,6 +89,14 @@
       const el=document.getElementById(id);if(!el)return;
       el.textContent=String(message||"");el.classList.toggle("error",isError);
     },
+    // Shared async button feedback for admin pages. A rejected request restores the controls.
+    async withFeedback(button,label,work,{controls=[button]}={}){
+      if(button.getAttribute("aria-busy")==="true")return;
+      const old=button.textContent,states=controls.map(c=>[c,c.disabled]);
+      button.setAttribute("aria-busy","true");button.textContent=label;
+      controls.forEach(c=>c.disabled=true);
+      try{return await work();}finally{button.textContent=old;button.removeAttribute("aria-busy");states.forEach(([c,disabled])=>{c.disabled=disabled;});}
+    },
     async api(path,opts){return window.MimoCloud.request(path,opts)},
     requireCloud(){return window.MimoCloud?.authorized===true},
     whenReady(callback){
