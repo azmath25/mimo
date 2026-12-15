@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id),safe=v=>MimoSite.safe(v),api=(p,o)=>MimoSite.api(p,o);
-let runs=[],selected=null,offset=0,loading=false,busy=false;
+let runs=[],selected=null,offset=0,loading=false,busy=false,reviewing=false;
 let listEpoch=0,selectionEpoch=0;
 let eventRows=[],eventCursor=0,eventsBusy=false;
 let followTimer=null,followPending=false,followTarget=null,followDeadline=0;
@@ -51,6 +51,7 @@ async function choose(id){
   if(epoch!==selectionEpoch||selected!==id)return;
   const r=data.run;
   $("runBadge").textContent=r.status;
+  $("runBadge").dataset.state=r.status;
   $("runMeta").textContent=r.id+" · "+details(r);
   $("runRefresh").disabled=false;
   $("runResume").disabled=!["interrupted","failed","dispatch_failed"].includes(r.status);
@@ -169,9 +170,10 @@ async function download(id,node){
  }catch(e){note("Artifact unavailable: "+e.message,true)}
 }
 async function reviews(){
+ if(reviewing)return;
  try{
   const data=await api("/v1/reviews");const pending=(data.reviews||[]).filter(x=>x.status==="pending");
-  $("reviewsList").innerHTML=pending.length?pending.map(x=>'<article class="mg-card" data-review="'+safe(x.id)+'"><strong>Run '+safe(x.run_id)+' · node '+safe(x.node_id)+'</strong><details><summary>Review proposed content</summary><pre class="mg-pre">'+safe(serialize(x.proposed))+'</pre></details><div class="mg-field"><label>Correction (optional)</label><textarea rows="3" data-correction placeholder="Leave empty to approve unchanged"></textarea></div><div class="mg-actions"><button class="mg-btn primary small" data-decision="approve">Approve / correct</button><button class="mg-btn danger small" data-decision="reject">Reject</button><button class="mg-btn small" data-review-run>Inspect run</button></div></article>').join(""):'<div class="mg-empty">No pending reviews.</div>';
+  $("reviewsList").innerHTML=pending.length?pending.map(x=>'<article class="mg-card mg-review-card" data-review="'+safe(x.id)+'"><strong>Run '+safe(x.run_id)+' · node '+safe(x.node_id)+'</strong><details open><summary>Review proposed content</summary><pre class="mg-pre">'+safe(serialize(x.proposed))+'</pre></details><div class="mg-field"><label>Correction (optional)</label><textarea rows="3" data-correction placeholder="Leave empty to approve unchanged"></textarea></div><div class="mg-actions"><button class="mg-btn primary small" data-decision="approve">Approve</button><button class="mg-btn danger small" data-decision="reject">Reject</button><button class="mg-btn small" data-review-run>Inspect run</button></div></article>').join(""):'<div class="mg-empty">No pending reviews.</div>';
  }catch(e){note("Cannot load reviews: "+e.message,true)}
 }
 $("nodeTaskList").addEventListener("click",async e=>{
@@ -200,18 +202,20 @@ $("checkpointList").addEventListener("click",async e=>{
  if(btn.dataset.action==="artifact"){await download(selected,node);return}
  if(btn.dataset.action==="retry"){
   if(!confirm("Discard this checkpoint and dependent checkpoints, then rerun? Provider charges may apply."))return;
-  try{await api("/v1/runs/"+encodeURIComponent(selected)+"/retry-block",{method:"POST",body:{node_id:node}});await choose(selected);await list()}catch(err){note(err.message,true)}
+  const id=selected,epoch=selectionEpoch;busy=true;try{await MimoSite.withFeedback(btn,"Retrying…",()=>api("/v1/runs/"+encodeURIComponent(id)+"/retry-block",{method:"POST",body:{node_id:node}}));if(id===selected&&epoch===selectionEpoch)await choose(id);await list()}catch(err){note(err.message,true)}finally{busy=false}
  }
 });
 $("reviewsList").addEventListener("click",async e=>{
  const block=e.target.closest("[data-review]");if(!block)return;
  if(e.target.closest("[data-review-run]"))return choose(block.querySelector("strong").textContent.split(" · ")[0].slice(4));
- const button=e.target.closest("[data-decision]");if(!button||block.getAttribute("aria-busy")==="true")return;
+ const button=e.target.closest("[data-decision]");if(!button||reviewing||block.getAttribute("aria-busy")==="true")return;
  const action=button.dataset.decision;const correction=block.querySelector("[data-correction]").value;
  if(!confirm(action==="reject"?"Reject this AI output?":"Submit approval to resume the workflow?"))return;
- const label=button.textContent;block.setAttribute("aria-busy","true");for(const control of block.querySelectorAll("[data-decision]"))control.disabled=true;button.textContent=action==="reject"?"Rejecting…":"Approving…";
- try{await api("/v1/reviews/"+encodeURIComponent(block.dataset.review)+"/decision",{method:"POST",body:{action,correction:correction||null}});await reviews();if(selected)await choose(selected);}
- catch(err){note(err.message,true)}finally{block.removeAttribute("aria-busy");for(const control of block.querySelectorAll("[data-decision]"))control.disabled=false;button.textContent=label;}
+ reviewing=true;
+ try{
+   await MimoSite.withFeedback(button,action==="reject"?"Rejecting…":"Approving…",()=>api("/v1/reviews/"+encodeURIComponent(block.dataset.review)+"/decision",{method:"POST",body:{action,correction:correction||null}}),{controls:[...block.querySelectorAll("[data-decision]")]});
+   reviewing=false;await reviews();if(selected)await choose(selected);note(action==="reject"?"Review rejected.":"Review approved.");
+ }catch(err){note(err.message,true)}finally{reviewing=false;}
 });
 $("runRefresh").addEventListener("click",()=>choose(selected));
 $("runResume").addEventListener("click",()=>action("resume"));
