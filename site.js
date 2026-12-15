@@ -62,6 +62,17 @@
     </div>`;
     document.body.append(gate);
   }
+  // A blocked Firebase module must never leave an inert Connecting screen.
+  setTimeout(()=>{
+    const status=document.getElementById("cloudStatus");
+    if(status?.textContent!=="Connecting…")return;
+    const gate=document.getElementById("cloudGate"),message=document.getElementById("cloudAuthMessage");
+    if(!gate||!message)return;
+    gate.hidden=false;status.textContent="Connection unavailable";
+    message.textContent="Authentication did not initialize. Check your connection and reload.";
+    const reload=document.createElement("button");reload.type="button";reload.textContent="Reload";
+    reload.onclick=()=>location.reload();message.after(reload);
+  },15000);
   // Keep authentication selectors identical for the separate SPA-free pages.
   // Add a small execution-mode surface without modifying the frozen editor.
   // The enhancement reuses Studio's existing draft/save and readiness checks.
