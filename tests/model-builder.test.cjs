@@ -152,10 +152,18 @@ test("Studio renders and saves editable per-agent output-token budgets",()=>{
  const studio=fs.readFileSync("studio.html","utf8");
  assert.match(studio,/id="nodeMaxTokens"/);
  assert.match(studio,/n\.maxTokens=raw/);
- assert.match(studio,/maxTokens:t\.maxTokens\|\|1024/);
+ assert.match(studio,/maxTokens:t\.maxTokens\|\|20000/);
  assert.match(studio,/maxTokens:n\.maxTokens/);
  assert.match(studio,/function runUsageHTML\(/);
  assert.match(studio,/The response may have been cut off/);
  assert.match(studio,/output tokens \(including reasoning\)/);
  assert.doesNotThrow(()=>new vm.Script(studio.match(/<script>\s*([\s\S]*?)<\/script>/)[1]));
+});
+
+test("Studio shows 20k for managed legacy nodes and new agents",()=>{
+ const def={workflow_id:"qnext_chat_general",nodes:[{id:"specialist",type:"ai",config:{max_tokens:1600}}],edges:[]};
+ assert.equal(bridge.fromBackend(def).nodes[0].maxTokens,20000);
+ assert.equal(def.nodes[0].config.max_tokens,1600);
+ assert.equal(bridge.fromBackend({workflow_id:"other",nodes:[{id:"a",type:"ai",config:{}}]}).nodes[0].maxTokens,20000);
+ assert.match(fs.readFileSync("studio.html","utf8"),/max="20000" step="1"/);
 });

@@ -91,11 +91,11 @@
       schema_version:1,
       nodes:[
         {id:"input",type:"input",config:{}},
-        {id:"extract",type:"ai",config:{model_id:modelId,max_tokens:600,
+        {id:"extract",type:"ai",config:{model_id:modelId,max_tokens:20000,
           prompt:promptExtract,response:{kind:"text"}}},
-        {id:"verify",type:"ai",config:{model_id:modelId,max_tokens:900,
+        {id:"verify",type:"ai",config:{model_id:modelId,max_tokens:20000,
           prompt:promptVerify,response:{kind:"text"}}},
-        {id:"tikz",type:"ai",config:{model_id:modelId,max_tokens:1300,
+        {id:"tikz",type:"ai",config:{model_id:modelId,max_tokens:20000,
           prompt:promptTikz,response:{kind:"text"}}},
         {id:"compile_png",type:"compiler",config:{source:"{{inputs.1}}",target:"png"}},
         {id:"output",type:"output",config:{collect:["verify","compile_png"]}}

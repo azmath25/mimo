@@ -61,9 +61,9 @@
           .split(",").map(x=>x.trim()).filter(Boolean).slice(0,5);
         config.prompt = (n.includeWorkflowGuide ? guideFor(flow,n)+"\nASSIGNED TASK:\n" : "") + mapPrompt(n.prompt);
         // Each AI node controls its own completion budget; reasoning tokens count.
-        // Existing workflows without the setting retain the previous 1024 cap.
-        const budget = Number(n.maxTokens ?? 1024);
-        config.max_tokens = Number.isInteger(budget) && budget >= 64 && budget <= 16384 ? budget : 1024;
+        // Existing workflows without the setting retain the 20,000-token default.
+        const budget = Number(n.maxTokens ?? 20000);
+        config.max_tokens = Number.isInteger(budget) && budget >= 64 && budget <= 20000 ? budget : 20000;
         config.response = {...(original?.response||{}),kind: ["image","json","code","chat"].includes(n.output)?n.output:"text", delivery:original?.response?.delivery||"complete"};
         if(n.agentEnabled===true){
           config.agent={...(original?.agent||{}),enabled:true,max_steps:Number(n.agentMaxSteps||4),
@@ -116,9 +116,15 @@
     };
   }
   function fromBackend(definition) {
+    const id=definition?.workflow_id||"";
+    const managed=id.startsWith("qnext_")||["c_mw4j0tz4_mpyp7v","c_mw5e6wmr_wma1bg"].includes(id);
     const embedded = definition?.inputs?.mimo_ui;
     if (embedded?.kind === "mimo/workflow" && Array.isArray(embedded.nodes) && Array.isArray(embedded.edges)) {
-      return JSON.parse(JSON.stringify(embedded));
+      const snapshot=JSON.parse(JSON.stringify(embedded));
+      if(managed)for(const node of snapshot.nodes){
+        if(backendType(node)==="ai"&&node.output!=="image")node.maxTokens=20000;
+      }
+      return snapshot;
     }
     const nodes = asArray(definition?.nodes).map((n, i) => ({
       nativeType:n.type,nativeConfig:JSON.parse(JSON.stringify(n.config||{})),
@@ -127,7 +133,7 @@
       name: String(n.config?.name || n.type), x: 60 + (i % 4) * 320, y: 130 + Math.floor(i / 4) * 240,
       execution: ["tool","compiler","connector"].includes(n.type) ? "tool" : n.type === "condition" ? "condition" : "ai",
       prompt: n.config?.prompt || "", model: n.config?.model_id || "",
-      maxTokens: n.config?.max_tokens || 1024,
+      maxTokens: managed ? 20000 : n.config?.max_tokens || 20000,
       fallbackModels: asArray(n.config?.fallback_model_ids).join(", "),
       toolKind: n.type==="compiler" ? "tikz" : n.type==="connector" ? (n.config?.adapter==="http_rest"||!["read_issue","create_issue"].includes(n.config?.operation)?"api-request":"github-issue") : n.config?.tool === "upper" ? "uppercase" : n.config?.tool === "lower" ? "lowercase" : n.config?.tool === "json_field"?"json-field":n.config?.tool || "trim",
       apiInstallation:n.config?.installation_id||"",
@@ -239,8 +245,8 @@
           errors.push("Agent "+n.name+" uses an unsupported or duplicated tool.");
       }
       if(type === "ai" && n.maxTokens !== undefined &&
-         (!Number.isInteger(Number(n.maxTokens)) || Number(n.maxTokens)<64 || Number(n.maxTokens)>16384)) {
-        errors.push("Output-token budget for ‘" + n.name + "’ must be a whole number from 64 to 16384.");
+         (!Number.isInteger(Number(n.maxTokens)) || Number(n.maxTokens)<64 || Number(n.maxTokens)>20000)) {
+        errors.push("Output-token budget for ‘" + n.name + "’ must be a whole number from 64 to 20000.");
       }
       if (type === "ai") {
         for (const match of String(n.prompt||"").matchAll(/\{\{\s*([^}]+)\s*\}\}/g)) {

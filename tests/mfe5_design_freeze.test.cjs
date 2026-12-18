@@ -22,8 +22,8 @@ test("M-FE.5: Studio layout unchanged except approved TikZ, tool-choice, M-COST 
   assert.match(text("studio.html"),/quiz_figure_plan:'Quiz figure plan \(cloud\)'/);
   assert.match(text("studio.html"),/nativeType:r.nativeType,nativeConfig:/);
   assert.equal(blobSha(read("studio.html")),
-    "1b54f958aa80d82ae84725030ae07a64c1677ccd",
-    "Only the approved TikZ, connector, M-COST REST and native quiz figure controls are included in this Studio baseline");
+    "e1c4a37bfc1981f89a372a84e5ef19118cbee1d9",
+    "Token defaults updated to 20,000. Only the approved TikZ, connector, M-COST REST and native quiz figure controls are included in this Studio baseline");
 });
 
 test("M-FE.5: unchanged Desktop Studio has the same major canvas and controls",()=>{
